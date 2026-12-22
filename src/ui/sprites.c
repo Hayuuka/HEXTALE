@@ -6,6 +6,13 @@ enum { WHALE_W=26, WHALE_H=34 };
 
 static Color pixel(int x,int y,int w,int h,int pose,double t,Color bg) {
     if (y<0 || y>=h) return bg;
+    // 笑眼直接画在输出网格上，缩小立绘也保留每眼三点。画面右眼向内移一格。
+    if (pose==HAPPY) {
+        int tip=(x<w/2 ? 8 : 15)*w/WHALE_W;
+        int dy=y-14*h/WHALE_H;
+        if ((dy==0 && x==tip) || (dy==1 && (x==tip-1 || x==tip+1)))
+            return 0x14101b;
+    }
     // 小窗口从同一张立绘按像素中心采样，保持头身比例。
     x=(int)floor((x+.5)*WHALE_W/w);
     y=(2*y+1)*WHALE_H/(2*h);
@@ -16,11 +23,13 @@ static Color pixel(int x,int y,int w,int h,int pose,double t,Color bg) {
     char c=whale34[y][x];
     if (c=='.') return bg;
     Color ink=palette[c-'A'];
-    double eye=fabs((x+.5)/WHALE_W-(x<WHALE_W/2?.35:.61));
-    double v=(y+.5)/WHALE_H;
-    if (eye<.062 && v>.421 && v<.503 && (fmod(t,3.8)>3.64 || pose==HAPPY)) {
-        double line=pose==HAPPY?.449+eye*.54:.467;
-        ink=fabs(v-line)<.5/WHALE_H ? 0x14101b : 0xffe6dc;
+    if (y>=14 && y<=16) {
+        bool eye=(x>=7 && x<=10) || (x>=14 && x<=17);
+        if (pose==HAPPY) {
+            if (eye || (y>14 && (x==6 || x==18))) ink=0xffe6dc;
+        } else if (eye && x!=17 && fmod(t,3.8)>3.64) {
+            ink=y==15 ? 0x14101b : 0xffe6dc;
+        }
     }
     if (pose==HURT) ink=blend(ink,0xff7992,.44);
     return ink;

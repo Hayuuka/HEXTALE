@@ -40,7 +40,7 @@ void manual(bool table);
 void rankings(void);
 void results(const Player *players,bool versus,bool failedSave);
 Move readMove(Round *r,char input[64]);
-void battleFrame(const Round *r,const char *input,int selection,double t,int pose);
+void battleFrame(const Round *r,const char *input,int selection,double t,double elapsed);
 bool endRound(const Round *r);
 void runGame(int game,bool versus);
 #define SCORE_PATH(game) ((game)==DIGIT?"digit.dat":"hex.dat")

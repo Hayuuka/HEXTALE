@@ -86,7 +86,57 @@ static void dumpFrame(const char *file) {
     fclose(f);
 }
 
+static void reactions(int save) {
+    Player players[2]={{.name="Blue"},{.name="Mint"}};
+    resizeCanvas(100,32);
+    for (int game=DIGIT;game<=HEX;game++) {
+        Round r={.game=game,.players=players,.stage=1,.coins=1,.hintLimit=1,.start=time(NULL)};
+        strcpy(r.shown,game==DIGIT?"_":"___");
+        strcpy(r.secret,game==DIGIT?"6":"1F2");
+        battleFrame(&r,"",1,1.3,0);
+        CHECK(canvas[0].bg==BG);
+        if (game==DIGIT) digitFeedback(&r,3,'<');
+        else remember(&r,"125","=+-",1,1);
+        battleFrame(&r,"",1,1.3,0);
+        Color peak=canvas[0].bg;
+        CHECK((peak>>16)>140 && canvas[W*H-1].bg==peak);
+        if (save && game==HEX) dumpFrame("flash.frame");
+        battleFrame(&r,"",1,1.3,.09);
+        CHECK(canvas[0].bg>BG && canvas[0].bg<peak);
+        battleFrame(&r,"",1,1.3,.3);
+        CHECK(canvas[0].bg==BG);
+        // 100 × 32 的战斗画面中，笑眼顶点在第 11 行的第 23、30 列（从零计）。
+        for (int x=23;x<=30;x+=7) {
+            Cell *eye=&canvas[11*W+x];
+            CHECK(eye->fg==0x14101b && eye->bg==0xffe6dc);
+            CHECK(eye[-1].bg==0x14101b && eye[1].bg==0x14101b);
+        }
+        if (save && game==HEX) dumpFrame("smile.frame");
+        r.versus=true;
+        battleFrame(&r,"",1,1.3,0);
+        CHECK(canvas[0].bg==BG);
+        r.versus=false;
+        CHECK(useHint(&r));
+        battleFrame(&r,"",1,1.3,0);
+        CHECK(canvas[0].bg==BG);
+    }
+    Round loss=simulate(HEX,9,0);
+    loss.players=players;
+    battleFrame(&loss,"",1,1.3,0);
+    CHECK(canvas[0].bg!=BG);
+    loss.versus=true;
+    battleFrame(&loss,"",1,1.3,0);
+    CHECK(canvas[0].bg==BG);
+    Round win=simulate(HEX,1,0);
+    win.players=players;
+    battleFrame(&win,"",1,1.3,0);
+    CHECK(canvas[0].bg==BG);
+    CHECK(canvas[11*W+23].fg==blend(0x282b57,0xff7992,.44));
+    if (save) dumpFrame("hurt.frame");
+}
+
 static void graphics(int save) {
+    reactions(save);
     CHECK(columns("A海B")==4);
     resizeCanvas(11,4);
     for (int pose=NORMAL;pose<=HAPPY;pose++) {
@@ -127,11 +177,11 @@ static void graphics(int save) {
         remember(&r,"125","=+-",1,1);
         remember(&r,"1A8","=--",1,0);
         remember(&r,"12F","=++",1,2);
-        battleFrame(&r,"1F",1,1.3,NORMAL);
+        battleFrame(&r,"1F",1,1.3,1.0);
         CHECK(hit((W-(W>=96?94:76))/2+2,(H>40?(H-40)/2+40:H)-2)==1);
         if (save && n<=2) dumpFrame(n==0?"small.frame":n==1?"battle.frame":"large.frame");
         r.versus=true;
-        battleFrame(&r,"1F",1,1.3,NORMAL);
+        battleFrame(&r,"1F",1,1.3,1.0);
         if (save && n==1) dumpFrame("versus.frame");
     }
     resizeCanvas(0,0);

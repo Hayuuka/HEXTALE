@@ -55,7 +55,7 @@ static void scene(const Round *r,int cx,int top,int height,double t,int pose) {
     center(cx,y+2,GREY,"VS");
 }
 
-void battleFrame(const Round *r,const char *input,int selection,double t,int pose) {
+static void drawBattle(const Round *r,const char *input,int selection,double t,int pose) {
     beginFrame(BG);
     int w=W>=96?94:76;
     int x=(W-w)/2, h=H>40?40:H, y=(H-h)/2;
@@ -92,6 +92,37 @@ void battleFrame(const Round *r,const char *input,int selection,double t,int pos
     for (int i=0;i<5;i++) button(i+1,x+1+i*(w/5),b-2,w/5-2,names[i],selection==i+1);
 }
 
+static bool lastWasGuess(const Round *r) {
+    return r->count && r->number[(r->count-1)%CAP]==r->turns;
+}
+
+// elapsed 从本次操作完成时开始，包含最后一次猜测直接进入结算的情况。
+void battleFrame(const Round *r,const char *input,int selection,double t,double elapsed) {
+    bool guessed=lastWasGuess(r);
+    int pose=NORMAL;
+    if (r->versus) {
+        if (r->finished) pose=r->won?HAPPY:HURT;
+        else if (guessed && elapsed<.32) pose=HURT;
+    } else if (guessed && (r->finished || elapsed<.8)) {
+        pose=r->won?HURT:HAPPY;
+    }
+    // 命中后短暂抖动，停在受伤的结算画面。
+    if (!r->versus && pose==HURT) t=elapsed<.35?elapsed:0;
+    drawBattle(r,input,selection,t,pose);
+
+    // 仅闯关猜错时给整帧染红一次。背景比文字更红，保留输入和反馈的可读性。
+    const double duration=.18;
+    if (!r->versus && guessed && !r->won && elapsed<duration) {
+        double fade=1-elapsed/duration;
+        for (int i=0;i<W*H;i++) {
+            // ▀ 的前景和背景分别表示上下两个像素，染色强度必须一致。
+            double strength=canvas[i].ch==0x2580 ? .62 : .30;
+            canvas[i].bg=blend(canvas[i].bg,0xff1025,.62*fade);
+            canvas[i].fg=blend(canvas[i].fg,0xff1025,strength*fade);
+        }
+    }
+}
+
 static bool command(Round *r,int id) {
     time_t start=time(NULL);
     bool leave=false;
@@ -105,15 +136,15 @@ static bool command(Round *r,int id) {
 Move readMove(Round *r,char input[64]) {
     int selected=1, len=0;
     input[0]=0;
-    double flash=now()+.32;
-    if (r->count && r->number[(r->count-1)%CAP]==r->turns) sound(WRONG);
+    if (lastWasGuess(r)) sound(WRONG);
+    double start=now();
     while (!quitting()) {
         double t=now();
         if (ready()) {
-            battleFrame(r,input,selected,t,r->count && t<flash?HURT:NORMAL);
+            battleFrame(r,input,selected,t,t-start);
             present();
         }
-        Event e=pollEvent(55);
+        Event e=pollEvent(t-start<.2?25:55);
         int id=-1;
         if (e.key==HOVER || e.key==CLICK) {
             int target=hit(e.x,e.y);
@@ -158,12 +189,14 @@ Move readMove(Round *r,char input[64]) {
 
 bool endRound(const Round *r) {
     sound(r->won?CLEAR:FAIL);
+    double start=now();
     while (!quitting()) {
+        double t=now();
         if (ready()) {
-            battleFrame(r,"",1,now(),r->won?HAPPY:HURT);
+            battleFrame(r,"",1,t,t-start);
             present();
         }
-        Event e=pollEvent(80);
+        Event e=pollEvent(t-start<.4?25:80);
         if (e.key==ENTER || e.key==' ' || (e.key==CLICK && hit(e.x,e.y)==1)) return true;
         if (e.key==ESC) return false;
     }

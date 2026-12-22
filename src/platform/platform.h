@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-enum { IDLE=0, ENTER=13, BACKSPACE=8, ESC=27, UP=256, DOWN, LEFT, RIGHT, CLICK, HOVER, RESIZE, QUIT, OTHER };
+enum { IDLE=0, ENTER=13, BACKSPACE=8, ESC=27, UP=256, DOWN, LEFT, RIGHT, CLICK, HOVER, RESIZE, QUIT, OTHER, SOUND_KEY };
 typedef struct { int key, x, y; unsigned short ch; } Event;
 bool openScreen(void);
 void closeScreen(void);

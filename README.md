@@ -21,6 +21,25 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## 背景音乐
+
+开场结束或跳过后播放主菜单音乐。选定闯关或双人模式后切换到对应的循环曲目，换关、换人和查看帮助时不中断。F3 或点击「音乐」可暂停和继续播放，切换模式时保留静音状态。F2 独立控制电子音效。
+
+公开仓库不包含音乐。没有本地音轨时仍可直接构建，游戏保留电子音效。要加入音乐，请在开发者终端用 FFmpeg 和 CMake 导入本地素材，再重新构建。
+
+```powershell
+cmake "-DMUSIC_DIR=D:/Music/HEXTALE" -P import-music.cmake
+.\build.cmd
+```
+
+将示例路径换成视频所在目录。导入脚本按下列文件名提取 44.1 kHz 双声道音频，存入不纳入 Git 的 `assets/music/`。构建时三条音轨一起嵌入 EXE，运行时不需要原视频或 FFmpeg。
+
+| 场景 | 视频文件 | 本地音轨 |
+| --- | --- | --- |
+| 主菜单 | 泰拉瑞亚-海洋之夜-Ocean Night.mp4 | menu.pcm |
+| 闯关 | 泰拉瑞亚 来世-Otherworld boss1.mp4 | campaign.pcm |
+| 本地双人 | 泰拉瑞亚 来世-Otherworld boss2.mp4 | versus.pcm |
+
 ## 怎么玩
 
 - 按任意键跳过 4.8 秒开场。菜单用方向键和 Enter，或直接点击按钮。Esc 返回。主菜单按 M、战斗时按 F2 切换音效。

@@ -1,0 +1,3 @@
+#define MUSIC_MENU 101
+#define MUSIC_CAMPAIGN 102
+#define MUSIC_VERSUS 103

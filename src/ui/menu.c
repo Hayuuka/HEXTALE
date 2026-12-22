@@ -4,6 +4,22 @@
 #include <math.h>
 #include <string.h>
 
+enum { EFFECTS_BUTTON=90, MUSIC_BUTTON=91 };
+
+void audioButtons(int right,int y) {
+    button(EFFECTS_BUTTON,right-12,y,12,muted()?"F2 音效 关":"F2 音效 开",false);
+    if (musicAvailable())
+        button(MUSIC_BUTTON,right-25,y,12,musicMuted()?"F3 音乐 关":"F3 音乐 开",false);
+}
+
+bool handleAudio(Event e) {
+    int id=e.key==CLICK ? hit(e.x,e.y) : -1;
+    if (e.key==SOUND_KEY || id==EFFECTS_BUTTON) mute();
+    else if (e.key==MUSIC_KEY || id==MUSIC_BUTTON) toggleMusic();
+    else return false;
+    return true;
+}
+
 void backdrop(double t) {
     beginFrame(BG);
     for (int i=0;i<W*H/38;i++) {
@@ -12,15 +28,15 @@ void backdrop(double t) {
         put(x,y,i%7?'.':'+',blend(NAVY,RULE,.5+.48*sin(t*1.5+i)),BG);
     }
     label(2,0,GREY,"HEXTALE  /  " VERSION);
-    button(90,W-15,0,13,muted()?"M  静音":"M  声音",false);
+    audioButtons(W-2,0);
 }
 
 static int navigate(Event e,int *choice,int n) {
     if (e.key==ESC || e.key==QUIT) return 0;
+    if (handleAudio(e)) return -1;
     int old=*choice;
     if (e.key==CLICK || e.key==HOVER) {
         int id=hit(e.x,e.y);
-        if (id==90 && e.key==CLICK) mute();
         if (id>=1 && id<=n) {
             *choice=id;
             if (e.key==CLICK) return id;
@@ -54,7 +70,7 @@ void homeFrame(int selected,double t) {
         whale((cx-20)/2,top+rows-1,rows,t,NORMAL);
         goblin(cx+30,y+14+(int)(sin(t*3)>.75),LIME,NORMAL);
     }
-    center(cx,H-1,GREY,"↑ ↓ 选择    ENTER 确认    鼠标点击    M 音效");
+    center(cx,H-1,GREY,"↑ ↓ 选择    ENTER 确认    鼠标点击    ESC 返回");
 }
 
 static int choose(int game) {
@@ -128,8 +144,8 @@ bool nickname(Player *player,int index) {
             present();
         }
         Event e=pollEvent(100);
+        if (handleAudio(e)) continue;
         int id=e.key==CLICK?hit(e.x,e.y):-1;
-        if (id==90) mute();
         if (e.key==ESC || id==2) break;
         if (e.key==ENTER || id==1) {
             if (*utf8) strcpy(player->name,utf8);
@@ -152,7 +168,7 @@ void manual(bool table) {
         "     输入可有重复字符。先匹配同位，再逐一匹配错位。",
         "HINT    揭示一位，花费一次机会。仍需输入完整答案。",
         "HELP    打开帮助。TABLE 查看进制表。两者都会暂停计时。",
-        "WHALE   看看海底藏着什么。ESC 返回。F2 切换音效。",
+        "WHALE   查看彩蛋。ESC 返回。F2 切换音效，F3 切换音乐。",
         "重复猜测计入次数。格式错误不扣机会，也不写入历史。",
         "闯关共三关，失败可用一枚复活币重试。双人各玩一局。",
         "总分高者获胜，同分时次数少者胜，两项都相同则平局。",

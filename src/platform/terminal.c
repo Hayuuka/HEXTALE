@@ -106,6 +106,7 @@ Event pollEvent(int waitMs) {
             int code=k.uChar.UnicodeChar;
             switch (k.wVirtualKeyCode) {
                 case VK_F2: code=SOUND_KEY; break;
+                case VK_F3: code=MUSIC_KEY; break;
                 case VK_UP: code=UP; break;
                 case VK_DOWN: code=DOWN; break;
                 case VK_LEFT: code=LEFT; break;

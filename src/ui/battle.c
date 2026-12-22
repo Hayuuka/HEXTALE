@@ -77,6 +77,7 @@ static void drawBattle(const Round *r,const char *input,int selection,double t,i
     label(x+43,b-8,GREY,"重复 %d",r->repeats);
     int sec=r->finished?r->seconds:(int)difftime(time(NULL),r->start)-r->paused;
     label(x+w-14,b-8,ICE,"%02d:%02d",sec/60,sec%60);
+    audioButtons(x+w-1,b-4);
     if (r->finished) {
         label(x+1,b-6,r->won?LIME:RED,"%s    答案 %s    基础 %d 分    综合 %d 分",
               r->won?"猜对了！":"机会已用完",r->secret,r->base,r->points);
@@ -86,8 +87,7 @@ static void drawBattle(const Round *r,const char *input,int selection,double t,i
     }
     label(x+1,b-6,WHITE,"* %s",*r->message?r->message:r->game==DIGIT?"猜猜藏起来的数字，范围是 0 到 9。":"输入三位密码。= 同位，+ 错位，- 未匹配。");
     label(x+1,b-4,RED,"♥");
-    label(x+4,b-4,YELLOW,"%s  >  %s%s",r->players[r->active].name,input,sin(6*t)>0?"_":" ");
-    button(90,x+w-17,b-4,15,muted()?"F2 声音 关":"F2 声音 开",false);
+    label(x+4,b-4,YELLOW,"%s  >  %.26s%s",r->players[r->active].name,input,sin(6*t)>0?"_":" ");
     const char *names[]={"猜测","提示","图鉴","帮助","返回"};
     for (int i=0;i<5;i++) button(i+1,x+1+i*(w/5),b-2,w/5-2,names[i],selection==i+1);
 }
@@ -145,10 +145,10 @@ Move readMove(Round *r,char input[64]) {
             present();
         }
         Event e=pollEvent(t-start<.2?25:55);
+        if (handleAudio(e)) continue;
         int id=-1;
         if (e.key==HOVER || e.key==CLICK) {
             int target=hit(e.x,e.y);
-            if (target==90 && e.key==CLICK) { mute(); continue; }
             if (target>0 && target<=5) selected=target;
             if (e.key==CLICK) id=target;
         } else if (e.key==ESC) id=5;
@@ -156,7 +156,6 @@ Move readMove(Round *r,char input[64]) {
         else if (e.key==RIGHT || e.key==DOWN || e.key==9) selected=selected%5+1;
         else if (e.key==ENTER) id=len?1:selected;
         else if (e.key==BACKSPACE && len) input[--len]=0;
-        else if (e.key==SOUND_KEY) mute();
         else if (e.ch>=32) {
             selected=1;
             if (len<32) {
@@ -197,6 +196,7 @@ bool endRound(const Round *r) {
             present();
         }
         Event e=pollEvent(t-start<.4?25:80);
+        if (handleAudio(e)) continue;
         if (e.key==ENTER || e.key==' ' || (e.key==CLICK && hit(e.x,e.y)==1)) return true;
         if (e.key==ESC) return false;
     }

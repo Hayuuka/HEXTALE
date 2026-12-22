@@ -3,6 +3,7 @@
 /out/
 /.vs/
 /private/
+/assets/music/
 *.exe
 *.obj
 *.pdb

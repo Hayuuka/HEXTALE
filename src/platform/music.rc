@@ -1,0 +1,4 @@
+#include "music_ids.h"
+MUSIC_MENU     RCDATA "menu.pcm"
+MUSIC_CAMPAIGN RCDATA "campaign.pcm"
+MUSIC_VERSUS   RCDATA "versus.pcm"

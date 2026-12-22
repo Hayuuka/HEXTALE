@@ -31,6 +31,8 @@ void logo(int cx,int y,int scale,double t);
 void introFrame(double t);
 void intro(void);
 void backdrop(double t);
+void audioButtons(int right,int y);
+bool handleAudio(Event e);
 void homeFrame(int selected,double t);
 int home(void);
 int modeMenu(int game);

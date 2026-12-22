@@ -29,9 +29,9 @@ static void history(const Round *r,int x,int y) {
 
 static void scene(const Round *r,int cx,int top,int height,double t,int pose) {
     if (!r->versus) {
-        if (height>=20) {
-            whale(cx,top+height-2,height-3,t,pose);
-        } else whale(cx,top+height-2,10,t,pose);
+        int available=height-2;
+        if (W<96 && available>17) available=17;
+        whale(cx,top+height-2,available,t,pose);
         center(cx,top+height-1,ICE,"鲸鱼娘   /   %s",r->stage==1?"浅海":r->stage==2?"暮海":"海沟");
         return;
     }
@@ -45,6 +45,12 @@ static void scene(const Round *r,int cx,int top,int height,double t,int pose) {
         goblin(x,y-hop,c,active?pose:NORMAL);
         center(x,y+5,c,"%s",r->players[i].name);
         if (active) center(x,y+6,GOLD,"行动中");
+        if (height>=15 && r->game==HEX) {
+            char hp[]="........";
+            for (int j=0;j<CAP-(active?r->turns:0);j++) hp[j]='#';
+            if (active || i>r->active) center(x,y+8,c,"[%s]",hp);
+            else center(x,y+8,GREY,"已完成");
+        }
     }
     center(cx,y+2,GREY,"VS");
 }
@@ -78,10 +84,10 @@ void battleFrame(const Round *r,const char *input,int selection,double t,int pos
         button(1,W/2-11,b-2,22,"继续   ENTER",true);
         return;
     }
-    label(x+1,b-6,WHITE,"* %s",*r->message?r->message:r->game==DIGIT?"鲸鱼娘藏起了一个 0 到 9 的数字。":"输入三位密码。= 同位，+ 错位，- 未匹配。");
+    label(x+1,b-6,WHITE,"* %s",*r->message?r->message:r->game==DIGIT?"猜猜藏起来的数字，范围是 0 到 9。":"输入三位密码。= 同位，+ 错位，- 未匹配。");
     label(x+1,b-4,RED,"♥");
     label(x+4,b-4,YELLOW,"%s  >  %s%s",r->players[r->active].name,input,sin(6*t)>0?"_":" ");
-    label(x+w-23,b-4,GREY,"[F2] 声音 %s",muted()?"关":"开");
+    button(90,x+w-17,b-4,15,muted()?"F2 声音 关":"F2 声音 开",false);
     const char *names[]={"猜测","提示","图鉴","帮助","返回"};
     for (int i=0;i<5;i++) button(i+1,x+1+i*(w/5),b-2,w/5-2,names[i],selection==i+1);
 }
@@ -100,7 +106,7 @@ Move readMove(Round *r,char input[64]) {
     int selected=1, len=0;
     input[0]=0;
     double flash=now()+.32;
-    if (r->count) sound(WRONG);
+    if (r->count && r->number[(r->count-1)%CAP]==r->turns) sound(WRONG);
     while (!quitting()) {
         double t=now();
         if (ready()) {
@@ -111,7 +117,8 @@ Move readMove(Round *r,char input[64]) {
         int id=-1;
         if (e.key==HOVER || e.key==CLICK) {
             int target=hit(e.x,e.y);
-            if (target>0) selected=target;
+            if (target==90 && e.key==CLICK) { mute(); continue; }
+            if (target>0 && target<=5) selected=target;
             if (e.key==CLICK) id=target;
         } else if (e.key==ESC) id=5;
         else if (e.key==LEFT || e.key==UP) selected=(selected+3)%5+1;

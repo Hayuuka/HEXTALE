@@ -133,13 +133,13 @@ static char *ansiColor(char *p,Color c,char layer) {
     return p;
 }
 
-// 帧内合并相同颜色的区段。显式回车换行，最后一列不额外滚屏。
+// 帧内合并相同颜色的区段。每行从绝对坐标开始，防止中文字体差异造成跨行偏移。
 const char *encode(size_t *size) {
     char *p=stream;
     Color fg=0xffffffff,bg=0xffffffff;
     memcpy(p,"\x1b[H",3); p+=3;
     for (int y=0;y<H;y++) {
-        if (y) { *p++='\r'; *p++='\n'; }
+        if (y) p+=sprintf(p,"\x1b[%d;1H",y+1);
         for (int x=0;x<W;x++) {
             Cell c=canvas[y*W+x];
             int a=c.ch;

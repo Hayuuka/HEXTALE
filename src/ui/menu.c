@@ -78,7 +78,7 @@ static int choose(int game) {
         if (!game && (e.key=='r'||e.key=='R')) return 3;
         if (!game && (e.key=='h'||e.key=='H')) return 4;
         int n=game?3:5;
-        int id=navigate(e,&selected,n);
+        int id=(e.key>='3' && e.key<='9') ? -1 : navigate(e,&selected,n);
         if (id>=0) {sound(ACCEPT); return id==n?0:id;}
         if (e.ch>=33 && e.key!='m' && e.key!='M') warning=now()+1.3;
     }
@@ -151,7 +151,7 @@ void manual(bool table) {
         "WHALE   看看海底藏着什么。ESC 返回。F2 切换音效。",
         "重复猜测计入次数。格式错误不扣机会，也不写入历史。",
         "闯关共三关，失败可用一枚复活币重试。双人各玩一局。",
-        "按总分决定胜负，同分时用时不参与二次比较，次数少者胜。",
+        "总分高者获胜，同分时次数少者胜，两项都相同则平局。",
         "综合分 = 基础分 + 余次×2 + 速度分 - 提示×8 - 重复×5",
         "速度分从 30 逐秒扣至 0。游戏一没有余次加分。"
     };

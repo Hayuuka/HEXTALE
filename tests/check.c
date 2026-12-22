@@ -1,0 +1,124 @@
+#include "ui/ui.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(test) do { if (!(test)) {fprintf(stderr,"failed at %d: %s\n",__LINE__,#test); exit(1);} } while (0)
+static int winAt, hints;
+static Move scripted(Round *r,char input[64]) {
+    const char *s=r->secret;
+    if (r->game==HEX) {
+        CHECK(strlen(s)==3 && s[0]!=s[1] && s[0]!=s[2] && s[1]!=s[2]);
+    }
+    if (r->hints<hints) {
+        CHECK(useHint(r));
+        return HINT;
+    }
+    if (r->turns+1==winAt) strcpy(input,s);
+    else if (r->game==DIGIT) strcpy(input,s[0]=='9'?"0":"9");
+    else {
+        input[0]=s[0]; input[1]=s[0]; input[2]=s[1]; input[3]=0;
+    }
+    return GUESS;
+}
+
+static Round simulate(int game,int goal,int tips) {
+    Round r={.game=game,.stage=1,.read=scripted};
+    winAt=goal;
+    hints=tips;
+    playRound(&r);
+    CHECK(r.finished);
+    return r;
+}
+
+static void rules(void) {
+    char lower[]="af0", invalid[]="0G0";
+    CHECK(validGuess(HEX,lower) && !strcmp(lower,"AF0"));
+    CHECK(!validGuess(HEX,invalid) && !validGuess(HEX,"01") && !validGuess(DIGIT,"10"));
+    CHECK(!validGuess(DIGIT," ") && validGuess(DIGIT,"0"));
+    for (int n=0;n<100;n++) {
+        Round r=simulate(HEX,8,0);
+        CHECK(r.base==30 && r.won && r.turns==8 && r.count==8 && r.repeats==6);
+        CHECK(!strcmp(r.marks[0],"=-+") && r.positions[0]==1 && r.misplaced[0]==1);
+        CHECK(!strcmp(r.marks[7],"==="));
+        const char *alphabet=DIGITS;
+        CHECK(!r.excluded[strchr(alphabet,r.secret[0])-alphabet]);
+    }
+    Round a=simulate(HEX,1,0),b=simulate(HEX,9,0),c=simulate(HEX,3,2);
+    CHECK(a.base==100 && a.ace && a.noHelp);
+    CHECK(!b.won && b.turns==8 && b.points==0);
+    CHECK(c.won && c.base==80 && c.count==1 && c.number[0]==3);
+    CHECK(!useHint(&c) && c.turns==3);
+    Round d=simulate(DIGIT,13,1);
+    CHECK(d.won && d.turns==13 && d.count==12 && d.repeats==10);
+    Round sample={.game=HEX};
+    remember(&sample,"125","=+-",1,1);
+    CHECK(sample.excluded[5] && !sample.excluded[2]);
+    Player p={.points=88,.turns=3}, q={.points=88,.turns=5};
+    CHECK(comparePlayers(&p,&q)>0 && comparePlayers(&q,&p)<0 && comparePlayers(&q,&q)==0);
+}
+
+static void files(void) {
+    Board board;
+    const char *path="check-game.tmp";
+    remove(path);
+    CHECK(readBoard(&board,path) && !board.count);
+    FILE *f=fopen(path,"w");
+    CHECK(f);
+    fclose(f);
+    CHECK(readBoard(&board,path) && !board.count);
+    Player p={.name="玩家"};
+    for (int i=1;i<=7;i++) {
+        p.points=i;
+        CHECK(saveScore(path,&p));
+    }
+    CHECK(readBoard(&board,path) && board.count==5);
+    CHECK(board.row[0].points==7 && board.row[4].points==3 && !strcmp(board.row[3].name,p.name));
+    CHECK(!saveScore("check-game.tmp/missing",&p));
+    remove(path);
+}
+
+static void dumpFrame(const char *file) {
+    FILE *f=fopen(file,"wb");
+    CHECK(f);
+    fprintf(f,"%d %d\n",W,H);
+    for (int i=0;i<W*H;i++) fprintf(f,"%d %06x %06x\n",canvas[i].ch,canvas[i].fg,canvas[i].bg);
+    fclose(f);
+}
+
+static void graphics(int save) {
+    CHECK(columns("A海B")==4);
+    int sizes[][2]={{78,24},{100,32},{120,40},{174,50}};
+    for (int n=0;n<4;n++) {
+        resizeCanvas(sizes[n][0],sizes[n][1]);
+        introFrame(4.8);
+        for (int i=0;i<W*H;i++) CHECK(!canvas[i].bg && !canvas[i].fg);
+        introFrame(2.23);
+        if (save && n==1) dumpFrame("intro.frame");
+        size_t bytes;
+        encode(&bytes);
+        CHECK(bytes>0 && bytes<(size_t)W*H*56);
+        homeFrame(2,1.4);
+        CHECK(hit(W/2-16,(H-24)/2+13)==2 && hit(W/2+16,(H-24)/2+13)==-1);
+        if (save && n==1) dumpFrame("home.frame");
+        Player players[2]={{.name="Blue",.points=112},{.name="Mint"}};
+        Round r={.game=HEX,.players=players,.stage=2,.coins=1,.hintLimit=1,.shown="___",.start=time(NULL)-18};
+        remember(&r,"125","=+-",1,1);
+        remember(&r,"1A8","=--",1,0);
+        remember(&r,"12F","=++",1,2);
+        battleFrame(&r,"1F",1,1.3,NORMAL);
+        CHECK(hit((W-(W>=96?94:76))/2+2,(H>40?(H-40)/2+40:H)-2)==1);
+        if (save && n<=2) dumpFrame(n==0?"small.frame":n==1?"battle.frame":"large.frame");
+        r.versus=true;
+        battleFrame(&r,"1F",1,1.3,NORMAL);
+        if (save && n==1) dumpFrame("versus.frame");
+    }
+    resizeCanvas(0,0);
+}
+int main(int argc,char **argv) {
+    rules();
+    files();
+    graphics(argc==2 && !strcmp(argv[1],"--frames"));
+    puts("PASS  rules / history / score / storage / intro / hit regions");
+    return 0;
+}

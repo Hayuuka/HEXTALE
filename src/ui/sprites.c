@@ -31,6 +31,7 @@ void whale(int cx,int bottom,int height,double t,int pose) {
     const Sprite *s=&sizes[0];
     for (int i=1;i<4;i++) if (sizes[i].h<=height*2) s=&sizes[i];
     int hop=(int)round((pose==DANCE?2:0.65)*fabs(sin(t*(pose==DANCE?6.28:2.1))));
+    if (s->h==2*height && pose!=DANCE) hop=0;
     if (pose==DANCE) cx+=(int)round(2*sin(t*6.28));
     if (pose==HURT) cx+=(int)round(sin(t*60));
     for (int row=0;row<=s->h/2;row++) {

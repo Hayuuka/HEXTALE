@@ -30,7 +30,7 @@ void output(const char *data, size_t n) {
 #define EMIT(s) output(s,sizeof(s)-1)
 void closeScreen(void) {
     if (!InterlockedExchange(&active,0)) return;
-    EMIT("\x1b[0m\x1b[?25h\x1b[?1049l");
+    EMIT("\x1b[?7h\x1b[0m\x1b[?25h\x1b[?1049l");
     SetConsoleMode(in,inMode);
     SetConsoleMode(out,outMode);
     SetConsoleOutputCP(oldCP);
@@ -66,7 +66,7 @@ bool openScreen(void) {
     atexit(closeScreen);
     SetConsoleCtrlHandler(onControl,TRUE);
     SetUnhandledExceptionFilter(onError);
-    EMIT("\x1b[?1049h\x1b[?25l\x1b[2J\x1b[H");
+    EMIT("\x1b[?1049h\x1b[?7l\x1b[?25l\x1b[2J\x1b[H");
     return true;
 }
 
@@ -86,6 +86,9 @@ void dimensions(int *w, int *h) {
 }
 
 Event pollEvent(int waitMs) {
+    static Event previous;
+    static int repeats;
+    if (repeats>0 && !stop) { --repeats; return previous; }
     double end=now()+waitMs/1000.;
     for (;;) {
         if (stop) return (Event){.key=QUIT};
@@ -109,7 +112,9 @@ Event pollEvent(int waitMs) {
                 case VK_RIGHT: code=RIGHT; break;
                 default: if (!code || code>=128) code=OTHER;
             }
-            return (Event){.key=code,.ch=k.uChar.UnicodeChar};
+            previous=(Event){.key=code,.ch=k.uChar.UnicodeChar};
+            repeats=k.wRepeatCount-1;
+            return previous;
         }
         if (rec.EventType==MOUSE_EVENT) {
             MOUSE_EVENT_RECORD m=rec.Event.MouseEvent;

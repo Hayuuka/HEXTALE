@@ -11,7 +11,7 @@ typedef struct {
     uint16_t align, bits; char data[4]; uint32_t size;
     unsigned char samples[24000];
 } Wave;
-static Wave wave={{'R','I','F','F'},0,"WAVEfmt ",16,1,1,24000,24000,1,8,{'d','a','t','a'},0,{0}};
+static Wave wave={{'R','I','F','F'},0,{'W','A','V','E','f','m','t',' '},16,1,1,24000,24000,1,8,{'d','a','t','a'},0,{0}};
 static bool silent;
 
 void stopAudio(void) { PlaySoundA(NULL,NULL,0); }

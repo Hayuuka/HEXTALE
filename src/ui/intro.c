@@ -63,7 +63,9 @@ void introFrame(double t) {
     int s=W/82;
     if (s>(H-16)/5) s=(H-16)/5;
     if (s<1) s=1;
-    int y=H/11;
+    int y=(H-5*s-15)/2;
+    if (y>H/11) y=H/11;
+    if (y<0) y=0;
     logo(W/2,y,s,t);
     int line=y+5*s+1;
     if (t>1.08) center(W/2,line,scale(WHITE,(t-1.08)/.42),"D E E P   /   " VERSION);

@@ -1,0 +1,11 @@
+/docs/
+/build*/
+/out/
+/.vs/
+/private/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.dat
+*.tmp

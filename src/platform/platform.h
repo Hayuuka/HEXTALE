@@ -1,0 +1,18 @@
+#pragma once
+#include <stdbool.h>
+#include <stddef.h>
+
+enum { IDLE=0, ENTER=13, BACKSPACE=8, ESC=27, UP=256, DOWN, LEFT, RIGHT, CLICK, HOVER, RESIZE, QUIT, OTHER };
+typedef struct { int key, x, y; unsigned short ch; } Event;
+bool openScreen(void);
+void closeScreen(void);
+void dimensions(int *w, int *h);
+void output(const char *data, size_t length);
+Event pollEvent(int waitMs);
+double now(void);
+bool quitting(void);
+enum { TAP, ACCEPT, WRONG, CLEAR, FAIL, START, TIP };
+void sound(int effect);
+void mute(void);
+bool muted(void);
+void stopAudio(void);

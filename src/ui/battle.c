@@ -29,9 +29,9 @@ static void history(const Round *r,int x,int y) {
 
 static void scene(const Round *r,int cx,int top,int height,double t,int pose) {
     if (!r->versus) {
-        int available=height-2;
-        if (W<96 && available>17) available=17;
-        whale(cx,top+height-2,available,t,pose);
+        int available=height-1;
+        int padding=available>17 ? (available-17)/2 : 0;
+        whale(cx,top+height-2-padding,available,t,pose);
         center(cx,top+height-1,ICE,"鲸鱼娘   /   %s",r->stage==1?"浅海":r->stage==2?"暮海":"海沟");
         return;
     }

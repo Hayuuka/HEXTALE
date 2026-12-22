@@ -70,7 +70,7 @@ void introFrame(double t) {
     int line=y+5*s+1;
     if (t>1.08) center(W/2,line,scale(WHITE,(t-1.08)/.42),"D E E P   /   " VERSION);
     if (t>=1.6) {
-        whale(W/2,H-4,H-line-6,t,DANCE);
+        whale(W/2,H-4,H-line-5,t,DANCE);
         for (int j=line+1;j<H-2 && t<2.1;j++) for (int i=0;i<W;i++) {
             Cell *c=&canvas[W*j+i];
             if (c->ch==0x2580) {

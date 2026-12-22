@@ -47,7 +47,11 @@ void homeFrame(int selected,double t) {
         if (selected==i+1) label(cx-19,row,RED,"♥");
     }
     if (W>=90) {
-        whale(cx-31,y+20,10,t,NORMAL);
+        int top=y+8;
+        int rows=H-2-top;
+        if (W<96 && rows>15) rows=15;
+        if (rows>17) rows=17;
+        whale((cx-20)/2,top+rows-1,rows,t,NORMAL);
         goblin(cx+30,y+14+(int)(sin(t*3)>.75),LIME,NORMAL);
     }
     center(cx,H-1,GREY,"↑ ↓ 选择    ENTER 确认    鼠标点击    M 音效");

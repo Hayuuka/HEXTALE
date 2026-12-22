@@ -88,6 +88,27 @@ static void dumpFrame(const char *file) {
 
 static void graphics(int save) {
     CHECK(columns("A海B")==4);
+    resizeCanvas(11,4);
+    for (int pose=NORMAL;pose<=HAPPY;pose++) {
+        beginFrame(BG);
+        goblin(5,0,LIME,pose);
+        CHECK(canvas[3].ch=='/' && canvas[5].ch==',' && canvas[7].ch=='\\');
+        CHECK(canvas[W+2].ch=='\\' && canvas[W+8].ch=='/');
+        CHECK(canvas[2*W+3].ch=='|' && canvas[2*W+7].ch=='|');
+        CHECK(canvas[3*W+4].ch=='/' && canvas[3*W+6].ch=='\\');
+    }
+    // 再大的终端也保留原始 26 × 34 立绘。
+    resizeCanvas(48,30);
+    beginFrame(BG);
+    whale(24,26,17,0,NORMAL);
+    Cell portrait[48*30];
+    memcpy(portrait,canvas,sizeof portrait);
+    beginFrame(BG);
+    whale(24,26,27,0,NORMAL);
+    for (int i=0;i<W*H;i++) {
+        CHECK(canvas[i].ch==portrait[i].ch);
+        CHECK(canvas[i].fg==portrait[i].fg && canvas[i].bg==portrait[i].bg);
+    }
     int sizes[][2]={{78,24},{100,32},{120,40},{174,50}};
     for (int n=0;n<4;n++) {
         resizeCanvas(sizes[n][0],sizes[n][1]);

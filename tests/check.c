@@ -170,8 +170,10 @@ static void graphics(int save) {
             if (save && n==1) dumpFrame("opening.frame");
             if (save && n==0) dumpFrame("compact.frame");
             openingFrame(8.8);
+            CHECK(canvas[(H/2-2)*W+W/2-20].fg!=0);
+            CHECK(canvas[(H/2+2)*W+W/2-7].fg!=0);
             if (save && n==1) dumpFrame("mark.frame");
-            openingFrame(16.5);
+            openingFrame(OPENING_SECONDS);
             for (int i=0;i<W*H;i++) CHECK(!canvas[i].bg && (canvas[i].ch==' ' || !canvas[i].fg));
         }
         introFrame(4.8);

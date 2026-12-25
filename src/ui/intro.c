@@ -112,7 +112,7 @@ static void playScene(void (*frame)(double),double duration) {
 void intro(void) {
     if (imageData(LOGO_IMAGE)) {
         playClip(LOGO_SOUND);
-        playScene(openingFrame,16.5);
+        playScene(openingFrame,OPENING_SECONDS);
         stopAudio();
     }
     if (quitting()) return;

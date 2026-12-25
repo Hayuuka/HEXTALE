@@ -53,23 +53,36 @@ static void portrait(double t,double light) {
     label(x+3,top+rows-2,scale(0xcabda6,light*ramp((t-2.6)/.48)),"──  xqc");
 }
 
+// 5 × 9 点阵保留小写字母的高度和 y 的下伸部。
+static void signature(Color ink) {
+    static const unsigned char letters[][9]={
+        {17,17,17,31,17,17,17,0,0}, // H
+        {0,0,14,1,15,17,15,0,0},   // a
+        {0,0,17,17,17,17,15,1,14}, // y
+        {0,0,17,17,17,17,15,0,0},  // u
+        {16,16,18,20,24,20,18,0,0} // k
+    };
+    const int word[]={0,1,2,3,3,4,1}; // Hayuuka
+    int x=W/2-20,y=H/2-2;
+    box(x-5,y-2,51,9,ink);
+    for (int i=0;i<7;i++) {
+        const unsigned char *rows=letters[word[i]];
+        for (int r=0;r<9;r+=2) for (int c=0;c<5;c++) {
+            int bit=16>>c;
+            Color top=(rows[r]&bit)?ink:0;
+            Color bottom=(r<8 && (rows[r+1]&bit))?ink:0;
+            put(x+i*6+c,y+r/2,0x2580,top,bottom);
+        }
+    }
+}
+
 void openingFrame(double t) {
     beginFrame(0);
     if (t<7.6) {
         portrait(t,ramp((t-.50)/.78)*ramp((7.6-t)/.86));
-    } else if (t<10.9) {
-        double light=ramp((t-7.6)/.62)*ramp((10.9-t)/.73);
-        Color ink=scale(0xffeed3,light);
-        int x=W/2,y=H/2;
-        box(x-17,y-3,35,7,ink);
-        center(x,y-1,ink,"██   ██    ▄████▄    ▄█████");
-        center(x,y,ink,  "  ███      ██  ██    ██    ");
-        center(x,y+1,ink,"██   ██    ▀█████▄   ▀█████");
-        for (int i=0;i<W*H;i++) canvas[i].bg=0;
-    } else {
-        double light=ramp((t-11)/.82)*ramp((16.45-t)/1.18);
-        center(W/2,H/2-3,scale(0xaaa090,light),"powered by");
-        center(W/2,H/2,scale(0xffbc53,light),"9 9 %%    T O K E N");
-        center(W/2,H/2+3,scale(0xece1cf,light),"1%%  的灵感    /    99%%  的 token");
+    } else if (t<OPENING_SECONDS) {
+        double light=ramp((t-7.6)/.62)*ramp((OPENING_SECONDS-t)/.73);
+        signature(scale(0xffeed3,light));
+        for (int i=0;i<W*H;i++) if (canvas[i].ch!=0x2580) canvas[i].bg=0;
     }
 }

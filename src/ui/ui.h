@@ -31,6 +31,7 @@ void logo(int cx,int y,int scale,double t);
 void introFrame(double t);
 void photo(int id,int left,int top,int width,int rows,double light,double flash);
 void openingFrame(double t);
+#define OPENING_SECONDS 10.9
 void intro(void);
 void backdrop(double t);
 void audioButtons(int right,int y);

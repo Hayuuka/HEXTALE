@@ -17,6 +17,8 @@ void sound(int effect);
 void mute(void);
 bool muted(void);
 void stopAudio(void);
+const unsigned char *imageData(int id);
+void playClip(int id);
 void playMusic(int track);
 void stopMusic(void);
 void toggleMusic(void);

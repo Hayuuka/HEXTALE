@@ -162,6 +162,18 @@ static void graphics(int save) {
     int sizes[][2]={{78,24},{100,32},{120,40},{174,50}};
     for (int n=0;n<4;n++) {
         resizeCanvas(sizes[n][0],sizes[n][1]);
+        if (imageData(LOGO_IMAGE)) {
+            openingFrame(4.0);
+            int pixels=0;
+            for (int i=0;i<W*H;i++) if (canvas[i].ch==0x2580 && canvas[i].fg) pixels++;
+            CHECK(pixels>250);
+            if (save && n==1) dumpFrame("opening.frame");
+            if (save && n==0) dumpFrame("compact.frame");
+            openingFrame(8.8);
+            if (save && n==1) dumpFrame("mark.frame");
+            openingFrame(16.5);
+            for (int i=0;i<W*H;i++) CHECK(!canvas[i].bg && (canvas[i].ch==' ' || !canvas[i].fg));
+        }
         introFrame(4.8);
         for (int i=0;i<W*H;i++) CHECK(!canvas[i].bg && !canvas[i].fg);
         introFrame(2.23);

@@ -4,6 +4,9 @@
 /.vs/
 /private/
 /assets/music/
+/assets/logo/
+/*.mp4
+/xqc*.png
 *.exe
 *.obj
 *.pdb

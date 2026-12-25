@@ -1,3 +1,5 @@
 #define MUSIC_MENU 101
 #define MUSIC_CAMPAIGN 102
 #define MUSIC_VERSUS 103
+#define LOGO_IMAGE 104
+#define LOGO_SOUND 105

@@ -14,6 +14,21 @@ typedef struct {
 static Wave wave={{'R','I','F','F'},0,{'W','A','V','E','f','m','t',' '},16,1,1,24000,24000,1,8,{'d','a','t','a'},0,{0}};
 static bool silent;
 
+static void *resource(int id,DWORD minimum) {
+    HRSRC res=FindResourceW(NULL,MAKEINTRESOURCEW(id),MAKEINTRESOURCEW(10));
+    if (!res || SizeofResource(NULL,res)<minimum) return NULL;
+    return LockResource(LoadResource(NULL,res));
+}
+
+const unsigned char *imageData(int id) {
+    return resource(id,192*192*3);
+}
+
+void playClip(int id) {
+    const void *data=resource(id,44);
+    if (!silent && data) PlaySoundA(data,NULL,SND_MEMORY|SND_ASYNC|SND_NODEFAULT);
+}
+
 void stopAudio(void) { PlaySoundA(NULL,NULL,0); }
 bool muted(void) {return silent;}
 void mute(void) {silent=!silent; if (silent) stopAudio(); else sound(TAP);}

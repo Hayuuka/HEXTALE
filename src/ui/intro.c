@@ -87,24 +87,35 @@ void introFrame(double t) {
     }
 }
 
-void intro(void) {
+static void playScene(void (*frame)(double),double duration) {
     double start=now();
-    sound(START);
     while (!quitting()) {
         double tick=now(), t=tick-start;
         int w,h;
         dimensions(&w,&h);
         resizeCanvas(w,h);
-        introFrame(t<4.8?t:4.8);
+        frame(t<duration?t:duration);
         present();
-        if (t>=4.8) break;
+        if (t>=duration) break;
         double left;
-        while ((left=tick+1./30-now())>0) {
-            Event e=pollEvent((int)ceil(left*1000));
+        do {
+            left=tick+1./30-now();
+            Event e=pollEvent(left>0 ? (int)ceil(left*1000) : 0);
             if (e.key!=IDLE && e.key!=RESIZE && e.key!=HOVER) {
                 stopAudio();
                 return;
             }
-        }
+        } while (left>0 && !quitting());
     }
+}
+
+void intro(void) {
+    if (imageData(LOGO_IMAGE)) {
+        playClip(LOGO_SOUND);
+        playScene(openingFrame,16.5);
+        stopAudio();
+    }
+    if (quitting()) return;
+    sound(START);
+    playScene(introFrame,4.8);
 }

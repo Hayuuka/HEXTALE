@@ -29,6 +29,8 @@ void whale(int cx,int bottom,int height,double t,int pose);
 void goblin(int cx,int y,Color color,int pose);
 void logo(int cx,int y,int scale,double t);
 void introFrame(double t);
+void photo(int id,int left,int top,int width,int rows,double light,double flash);
+void openingFrame(double t);
 void intro(void);
 void backdrop(double t);
 void audioButtons(int right,int y);

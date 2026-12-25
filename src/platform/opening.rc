@@ -1,0 +1,3 @@
+#include "music_ids.h"
+LOGO_IMAGE RCDATA "portrait.rgb"
+LOGO_SOUND RCDATA "opening.wav"
